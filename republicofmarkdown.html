@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MD-chan ROG Edition — Oficjalna Strona Maskotki</title>
+  <meta name="description" content="Oficjalna strona MD-chan ROG Edition — maskotki konwertera TXT, XLS i PDF do Markdowna. Interaktywne emocje, Aura Sync RGB, minikonwerter i odznaka na GitHuba!" />
+
+  <!-- Czcionki Google Fonts: Inter oraz JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            ghBg: '#0d1117',
+            ghSurface: '#161b22',
+            ghPanel: '#21262d',
+            ghBorder: '#30363d',
+            ghText: '#e6edf3',
+            ghMuted: '#8b949e',
+            ghAccent: '#58a6ff',
+            ghGreen: '#238636',
+            ghGreenHover: '#2ea043',
+            rogRed: '#ff003c',
+            rogPink: '#f472b6',
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            popHeart: {
+              '0%': { opacity: '1', transform: 'translateY(0) scale(0.8)' },
+              '100%': { opacity: '0', transform: 'translateY(-48px) scale(1.35)' },
+            }
+          },
+          animation: {
+            floatSlow: 'floatSlow 3.5s ease-in-out infinite',
+            popHeart: 'popHeart 0.85s ease-out forwards',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Tone.js do generowania lekkich efektów dźwiękowych UI (bez zewnętrznych plików audio) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+</head>
+
+<body class="bg-ghBg text-ghText font-sans antialiased min-h-screen flex flex-col selection:bg-rogRed/30 selection:text-white overflow-x-hidden">
+
+  <!-- =====================================================================
+       1. NAWIGACJA
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-ghBorder bg-ghBg/90 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <a href="#top" class="flex items-center gap-2.5 font-mono font-bold text-sm sm:text-base text-ghText hover:text-rogRed transition-colors">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rogRed/15 border border-rogRed text-rogRed text-xs shadow-sm shadow-rogRed/30">
+          ROG
+        </span>
+        <span>~/md-chan</span>
+      </a>
+
+      <!-- Linki nawigacji (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Nawigacja główna">
+        <a href="#o-postaci" class="px-3 py-2 rounded-lg text-sm font-medium text-ghMuted hover:text-ghText hover:bg-ghSurface transition-colors">Specyfikacja</a>
+        <a href="#playground" class="px-3 py-2 rounded-lg text-sm font-medium text-ghMuted hover:text-ghText hover:bg-ghSurface transition-colors">Szybki Test</a>
+        <a href="#odznaka" class="px-3 py-2 rounded-lg text-sm font-medium text-ghMuted hover:text-ghText hover:bg-ghSurface transition-colors">Odznaka GitHub</a>
+      </nav>
+
+      <!-- Prawa strona: Przełącznik dźwięku + Link do konwertera -->
+      <div class="flex items-center gap-2">
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          aria-pressed="true"
+          title="Włącz lub wyłącz dźwięki syntezatora"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-ghBorder bg-ghSurface hover:bg-ghPanel text-xs font-mono text-ghText transition-colors cursor-pointer"
+        >
+          <span id="sound-indicator" class="w-2 h-2 rounded-full bg-ghGreenHover"></span>
+          <span id="sound-label">SFX: ON</span>
+        </button>
+
+        <a
+          href="md-converter.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rogRed hover:bg-rogRed/90 text-white transition-colors shadow-sm shadow-rogRed/30"
+        >
+          <span>Konwerter</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6">
+
+    <!-- ===================================================================
+         2. HERO: INTERAKTYWNA MD-CHAN ROG EDITION
+         =================================================================== -->
+    <section class="py-12 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+        <!-- Lewa kolumna: Przedstawienie maskotki -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-rogRed/40 bg-rogRed/10 text-rogRed font-mono text-xs">
+            <span class="w-2 h-2 rounded-full bg-rogRed animate-ping"></span>
+            <span>OFFICIAL MASCOT • REPUBLIC OF MARKDOWN</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-ghText">
+            Poznaj <span class="text-transparent bg-clip-text bg-gradient-to-r from-rogPink via-rogRed to-ghAccent">MD-chan</span>.<br />
+            Twoją waifu od plików <span class="font-mono text-ghAccent">.md</span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-ghMuted leading-relaxed">
+            Narodziła się w terminalu jako prosty skrypt w Pythonie, ale po założeniu słuchawek ASUS ROG i odpaleniu podświetlenia RGB przejęła całe repozytorium. Zamienia chaotyczne PDF-y, Excele i notatki TXT w czysty Markdown z prędkością 240 FPS.
+          </p>
+
+          <!-- Licznik sympatii (Headpats) i szybkie akcje -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              id="headpat-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-rogRed to-pink-600 hover:opacity-95 active:scale-95 text-white shadow-lg shadow-rogRed/25 transition-all cursor-pointer"
+            >
+              <span>Pogłaszcz MD-chan</span>
+              <span>✨</span>
+            </button>
+
+            <div class="px-4 py-2.5 rounded-xl border border-ghBorder bg-ghSurface font-mono text-xs sm:text-sm text-ghText flex items-center gap-2">
+              <span class="text-rogPink">♥</span>
+              <span>Głaskania:</span>
+              <strong id="headpat-counter" class="text-rogRed">0</strong>
+            </div>
+          </div>
+
+          <!-- Pasek poziomu sympatii -->
+          <div class="p-4 rounded-xl border border-ghBorder bg-ghSurface/70 space-y-2 max-w-md">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="text-ghMuted">Ranga znajomości:</span>
+              <span id="affection-rank" class="text-ghAccent font-semibold">Nowy w Repo</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-ghBg border border-ghBorder overflow-hidden">
+              <div
+                id="affection-bar"
+                class="h-full bg-gradient-to-r from-rogPink via-rogRed to-ghAccent transition-all duration-300"
+                style="width: 5%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prawa kolumna: Scena z interaktywną MD-chan i kontrolerem nastroju -->
+        <div class="lg:col-span-6">
+          <div
+            id="mascot-stage"
+            class="relative rounded-2xl border border-ghBorder bg-ghSurface p-6 sm:p-8 flex flex-col items-center text-center shadow-2xl transition-colors duration-300"
+          >
+            <!-- Górny pasek karty -->
+            <div class="w-full flex items-center justify-between mb-4 pb-3 border-b border-ghBorder">
+              <div class="flex items-center gap-2 font-mono text-xs text-rogRed font-bold">
+                <span class="w-2 h-2 rounded-full bg-rogRed"></span>
+                <span>MD-CHAN_ROG_V2.6</span>
+              </div>
+
+              <!-- Przełącznik Aura Sync RGB -->
+              <button
+                id="rgb-toggle-btn"
+                type="button"
+                class="px-2.5 py-1 rounded-md font-mono text-[11px] border border-ghBorder bg-ghPanel hover:border-rogRed text-ghText transition-colors cursor-pointer"
+              >
+                Aura Sync: <span id="rgb-status" class="text-ghGreenHover font-bold">ON</span>
+              </button>
+            </div>
+
+            <!-- Dymek z wypowiedzią -->
+            <div class="relative w-full max-w-sm rounded-xl bg-ghPanel border border-ghBorder px-4 py-3.5 mb-4 min-h-[72px] flex items-center justify-center">
+              <p id="mascot-speech" class="text-xs sm:text-sm font-medium text-ghText whitespace-pre-line leading-snug">
+                Witaj na mojej własnej stronie, Senpai~!
+                Kliknij mnie albo wybierz nastrój poniżej ✨
+              </p>
+              <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rotate-45 bg-ghPanel border-r border-b border-ghBorder"></span>
+            </div>
+
+            <!-- Kontener na animowane serduszka po kliknięciu -->
+            <div id="particles-layer" class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"></div>
+
+            <!-- Wektorowy rysunek MD-chan ROG Edition -->
+            <div
+              id="mascot-svg-btn"
+              role="button"
+              tabindex="0"
+              aria-label="Kliknij MD-chan, aby ją pogłaskać"
+              class="animate-floatSlow cursor-pointer select-none transition-transform duration-150 hover:scale-105 active:scale-95 my-1"
+            >
+              <svg viewBox="0 0 210 256" class="w-56 sm:w-64 h-auto drop-shadow-[0_10px_22px_rgba(255,0,60,0.22)]" xmlns="http://www.w3.org/2000/svg">
+                <!-- 1. Tylne włosy i kucyki -->
+                <ellipse cx="48" cy="160" rx="26" ry="64" fill="#db2777" />
+                <ellipse cx="162" cy="160" rx="26" ry="64" fill="#db2777" />
+                <ellipse cx="105" cy="112" rx="57" ry="66" fill="#f472b6" />
+
+                <!-- Gumki do włosów ROG -->
+                <circle cx="54" cy="98" r="8" fill="#ff003c" stroke="#14171d" stroke-width="2" />
+                <circle cx="156" cy="98" r="8" fill="#ff003c" stroke="#14171d" stroke-width="2" />
+
+                <!-- 2. Gamingowy pałąk słuchawek ASUS ROG -->
+                <path d="M 46 100 A 60 60 0 0 1 164 100" fill="none" stroke="#14171d" stroke-width="11" stroke-linecap="round" />
+                <path d="M 50 94 A 56 56 0 0 1 160 94" fill="none" stroke="#262c36" stroke-width="5" stroke-linecap="round" />
+                <path id="headband-led" d="M 56 84 A 52 52 0 0 1 154 84" fill="none" stroke="#ff003c" stroke-width="2.5" stroke-linecap="round" />
+
+                <!-- 3. Bluza i szyja -->
+                <polygon points="46,252 58,186 152,186 164,252" fill="#21262d" stroke="#30363d" stroke-width="2" />
+                <ellipse cx="105" cy="192" rx="23" ry="14" fill="#161b22" stroke="#30363d" stroke-width="2" />
+                <rect x="95" y="164" width="20" height="28" fill="#f3c79b" />
+
+                <!-- 4. Twarz -->
+                <ellipse cx="105" cy="120" rx="43" ry="52" fill="#ffe0bd" stroke="#f3c79b" stroke-width="2" />
+
+                <!-- 5. Oczy -->
+                <g id="eyes-normal">
+                  <ellipse cx="84" cy="123" rx="12" ry="13" fill="#ffffff" stroke="#d0d7de" stroke-width="1" />
+                  <ellipse cx="84" cy="124" rx="9" ry="11" fill="#1f6feb" />
+                  <ellipse cx="84" cy="128" rx="7" ry="6" fill="#58a6ff" />
+                  <circle cx="84" cy="122" r="5" fill="#0d1117" />
+                  <circle cx="80" cy="117" r="2.6" fill="#ffffff" />
+                  <circle cx="88" cy="127" r="1.5" fill="#ffffff" />
+                  <path d="M 70 118 Q 84 106 98 118" fill="none" stroke="#1f2328" stroke-width="3" stroke-linecap="round" />
+
+                  <ellipse cx="126" cy="123" rx="12" ry="13" fill="#ffffff" stroke="#d0d7de" stroke-width="1" />
+                  <ellipse cx="126" cy="124" rx="9" ry="11" fill="#1f6feb" />
+                  <ellipse cx="126" cy="128" rx="7" ry="6" fill="#58a6ff" />
+                  <circle cx="126" cy="122" r="5" fill="#0d1117" />
+                  <circle cx="122" cy="117" r="2.6" fill="#ffffff" />
+                  <circle cx="130" cy="127" r="1.5" fill="#ffffff" />
+                  <path d="M 112 118 Q 126 106 140 118" fill="none" stroke="#1f2328" stroke-width="3" stroke-linecap="round" />
+                </g>
+
+                <g id="eyes-happy" class="hidden">
+                  <path d="M 72 126 Q 84 112 96 126" fill="none" stroke="#1f2328" stroke-width="3.2" stroke-linecap="round" />
+                  <path d="M 114 126 Q 126 112 138 126" fill="none" stroke="#1f2328" stroke-width="3.2" stroke-linecap="round" />
+                </g>
+
+                <g id="eyes-error" class="hidden">
+                  <path d="M 76 116 L 92 130 M 92 116 L 76 130" stroke="#1f2328" stroke-width="3" stroke-linecap="round" />
+                  <path d="M 118 116 L 134 130 M 134 116 L 118 130" stroke="#1f2328" stroke-width="3" stroke-linecap="round" />
+                </g>
+
+                <!-- Rumieńce -->
+                <ellipse cx="73" cy="138" rx="7" ry="3.5" fill="#fda4af" opacity="0.85" />
+                <ellipse cx="137" cy="138" rx="7" ry="3.5" fill="#fda4af" opacity="0.85" />
+
+                <!-- 6. Usta -->
+                <g id="mouth-idle">
+                  <path d="M 98 147 Q 105 153 112 147" fill="none" stroke="#9a5b5b" stroke-width="2" stroke-linecap="round" />
+                </g>
+                <g id="mouth-working" class="hidden">
+                  <circle cx="105" cy="149" r="4.2" fill="#f472b6" stroke="#9a5b5b" stroke-width="1.5" />
+                </g>
+                <g id="mouth-happy" class="hidden">
+                  <path d="M 95 145 Q 105 159 115 145 Z" fill="#f472b6" stroke="#9a5b5b" stroke-width="1.5" stroke-linejoin="round" />
+                </g>
+                <g id="mouth-error" class="hidden">
+                  <path d="M 96 153 Q 105 144 114 153" fill="none" stroke="#9a5b5b" stroke-width="2.2" stroke-linecap="round" />
+                </g>
+
+                <!-- 7. Grzywka i pasma boczne -->
+                <polygon
+                  points="56,102 60,60 105,46 150,60 154,102 138,110 129,86 117,112 105,82 92,112 81,86 70,110"
+                  fill="#f472b6"
+                />
+                <polygon points="54,88 67,88 69,170 56,156" fill="#f472b6" />
+                <polygon points="143,88 156,88 154,156 141,170" fill="#f472b6" />
+
+                <!-- Refleksy na grzywce -->
+                <path d="M 73 74 Q 85 64 97 73" fill="none" stroke="#fbcfe8" stroke-width="3" stroke-linecap="round" />
+                <path d="M 113 73 Q 125 64 137 74" fill="none" stroke="#fbcfe8" stroke-width="3" stroke-linecap="round" />
+
+                <!-- Antenka z włosów (ahoge) -->
+                <path d="M 105 48 Q 108 26 124 22" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round" />
+
+                <!-- 8. Nauszniki słuchawek ASUS ROG + mikrofon -->
+                <polygon points="44,108 56,100 63,106 63,144 55,150 44,140" fill="#14171d" stroke="#262c36" stroke-width="2" />
+                <polyline id="earcup-led-l" points="48,112 54,107 54,143 48,137" fill="none" stroke="#ff003c" stroke-width="2.2" stroke-linejoin="round" />
+
+                <polygon points="166,108 154,100 147,106 147,144 155,150 166,140" fill="#14171d" stroke="#262c36" stroke-width="2" />
+                <polyline id="earcup-led-r" points="162,112 156,107 156,143 162,137" fill="none" stroke="#ff003c" stroke-width="2.2" stroke-linejoin="round" />
+
+                <!-- Mikrofon -->
+                <path d="M 52 144 Q 65 158 84 158" fill="none" stroke="#262c36" stroke-width="3" stroke-linecap="round" />
+                <ellipse cx="85" cy="158" rx="4.5" ry="3" fill="#14171d" stroke="#ff003c" stroke-width="1.5" />
+
+                <!-- 9. Laptop ASUS ROG -->
+                <polygon points="34,194 176,194 186,246 24,246" fill="#14171d" stroke="#262c36" stroke-width="2" />
+                <line x1="40" y1="244" x2="156" y2="196" stroke="#262c36" stroke-width="4" />
+                <line x1="40" y1="244" x2="156" y2="196" stroke="#ff003c" stroke-width="1.5" />
+                <polygon id="rog-eye-logo" points="90,218 114,206 122,212 106,224 96,222" fill="#ff003c" stroke="#ff4d79" stroke-width="1" />
+                <polygon points="101,216 112,211 108,219" fill="#14171d" />
+                <text x="142" y="238" fill="#ff003c" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">ROG</text>
+
+                <!-- Pasek RGB na dolnej krawędzi -->
+                <rect id="rgb-bar-1" x="26" y="246" width="53" height="4" fill="#ff003c" />
+                <rect id="rgb-bar-2" x="79" y="246" width="53" height="4" fill="#a855f7" />
+                <rect id="rgb-bar-3" x="132" y="246" width="52" height="4" fill="#06b6d4" />
+
+                <!-- Efekty nastroju -->
+                <g id="fx-happy" class="hidden">
+                  <text x="24" y="54" fill="#facc15" font-size="16" font-weight="bold">✦</text>
+                  <text x="172" y="60" fill="#ff003c" font-size="14" font-weight="bold">✦</text>
+                </g>
+                <g id="fx-working" class="hidden">
+                  <text x="170" y="48" fill="#facc15" font-size="15">⚡</text>
+                </g>
+                <g id="fx-error" class="hidden">
+                  <text x="158" y="88" fill="#58a6ff" font-size="14">💧</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Panel wyboru nastroju -->
+            <div class="w-full mt-4 pt-4 border-t border-ghBorder">
+              <p class="font-mono text-[11px] text-ghMuted mb-2.5">Przetestuj ekspresje MD-chan:</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  data-mood="idle"
+                  class="mood-btn px-2.5 py-2 rounded-lg font-mono text-xs border border-rogRed bg-rogRed/15 text-ghText transition-colors cursor-pointer"
+                >
+                  Chill
+                </button>
+                <button
+                  type="button"
+                  data-mood="working"
+                  class="mood-btn px-2.5 py-2 rounded-lg font-mono text-xs border border-ghBorder bg-ghPanel hover:border-ghAccent text-ghMuted hover:text-ghText transition-colors cursor-pointer"
+                >
+                  240 FPS
+                </button>
+                <button
+                  type="button"
+                  data-mood="happy"
+                  class="mood-btn px-2.5 py-2 rounded-lg font-mono text-xs border border-ghBorder bg-ghPanel hover:border-rogPink text-ghMuted hover:text-ghText transition-colors cursor-pointer"
+                >
+                  UwU ✨
+                </button>
+                <button
+                  type="button"
+                  data-mood="error"
+                  class="mood-btn px-2.5 py-2 rounded-lg font-mono text-xs border border-ghBorder bg-ghPanel hover:border-ghAccent text-ghMuted hover:text-ghText transition-colors cursor-pointer"
+                >
+                  BSoD 💧
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. SPECYFIKACJA TECHNICZNA & LORE (#o-postaci)
+         =================================================================== -->
+    <section id="o-postaci" class="scroll-mt-20 py-14 border-t border-ghBorder">
+      <div class="mb-8">
+        <p class="font-mono text-xs text-rogRed mb-1.5">// 01. character_sheet.json</p>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Karta Postaci &amp; Specyfikacja</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Lewa karta: Dane profilu -->
+        <div class="rounded-xl border border-ghBorder bg-ghSurface p-6 space-y-4">
+          <h3 class="font-mono text-sm font-bold text-ghAccent flex items-center gap-2">
+            <span>⚡</span> Profil Bojowy
+          </h3>
+
+          <dl class="space-y-3 text-xs sm:text-sm">
+            <div class="flex justify-between gap-4 py-2 border-b border-ghBorder/70">
+              <dt class="font-mono text-ghMuted">Klasa postaci:</dt>
+              <dd class="font-semibold text-ghText text-right">Parser Paladyn (ROG Edition)</dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2 border-b border-ghBorder/70">
+              <dt class="font-mono text-ghMuted">Ekwipunek:</dt>
+              <dd class="font-semibold text-ghText text-right">Słuchawki ROG Delta + Laptop Zephyrus</dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2 border-b border-ghBorder/70">
+              <dt class="font-mono text-ghMuted">Ulubione jedzenie:</dt>
+              <dd class="font-semibold text-ghText text-right">Czyste pliki .xlsx &amp; kawa z ekspresu</dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2 border-b border-ghBorder/70">
+              <dt class="font-mono text-ghMuted">Największy wróg:</dt>
+              <dd class="font-semibold text-rogRed text-right">Skany PDF bez warstwy tekstowej</dd>
+            </div>
+            <div class="flex justify-between gap-4 pt-1">
+              <dt class="font-mono text-ghMuted">Repozytorium domowe:</dt>
+              <dd class="font-mono text-ghGreenHover text-right">GitHub Pages (Zero Backendu)</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Prawa karta: Paski statystyk RPG -->
+        <div class="rounded-xl border border-ghBorder bg-ghSurface p-6 space-y-5">
+          <h3 class="font-mono text-sm font-bold text-rogPink flex items-center gap-2">
+            <span>📊</span> Statystyki Systemowe
+          </h3>
+
+          <div class="space-y-4 text-xs sm:text-sm">
+            <div>
+              <div class="flex justify-between font-mono mb-1.5">
+                <span class="text-ghText">Szybkość parsująca (HTML/JS)</span>
+                <span class="text-ghGreenHover font-bold">99%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-ghBg border border-ghBorder overflow-hidden">
+                <div class="h-full bg-ghGreenHover rounded-full" style="width: 99%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono mb-1.5">
+                <span class="text-ghText">Odporność na kodowanie CP1250</span>
+                <span class="text-ghAccent font-bold">100%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-ghBg border border-ghBorder overflow-hidden">
+                <div class="h-full bg-ghAccent rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono mb-1.5">
+                <span class="text-ghText">Moc podświetlenia RGB</span>
+                <span class="text-rogRed font-bold">OVER 9000</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-ghBg border border-ghBorder overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-rogRed via-purple-500 to-cyan-400 rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono mb-1.5">
+                <span class="text-ghText">Cierpliwość do Internet Explorera</span>
+                <span class="text-amber-400 font-bold">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-ghBg border border-ghBorder overflow-hidden">
+                <div class="h-full bg-amber-400 rounded-full" style="width: 3%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. MINI-PLAYGROUND NA ŻYWO (#playground)
+         =================================================================== -->
+    <section id="playground" class="scroll-mt-20 py-14 border-t border-ghBorder">
+      <div class="mb-8">
+        <p class="font-mono text-xs text-rogRed mb-1.5">// 02. quick_clean.sh</p>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Szybki test z MD-chan na żywo</h2>
+        <p class="text-sm text-ghMuted mt-1">
+          Wklej na szybko brudny tekst z nadmiarowymi pustymi liniami albo listą, a MD-chan wyczyści go do Markdowna jednym kliknięciem.
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-ghBorder bg-ghSurface p-5 sm:p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Wejście -->
+          <div class="space-y-2">
+            <label for="raw-input" class="block font-mono text-xs text-ghMuted">Surowy tekst (Wejście):</label>
+            <textarea
+              id="raw-input"
+              rows="6"
+              placeholder="Wpisz coś tutaj... np.:&#10;Notatka ze spotkania&#10;&#10;&#10;- Zrobić stronę dla MD-chan&#10;- Wrzucić na GitHub Pages"
+              class="w-full rounded-xl bg-ghBg border border-ghBorder p-3.5 font-mono text-xs sm:text-sm text-ghText placeholder:text-ghMuted/50 focus:outline-none focus:border-rogRed resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Wyjście -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="md-output" class="block font-mono text-xs text-ghAccent">Czysty Markdown (Wynik):</label>
+              <button
+                id="copy-playground-btn"
+                type="button"
+                class="font-mono text-xs text-ghMuted hover:text-ghText transition-colors cursor-pointer"
+              >
+                [Kopiuj wynik]
+              </button>
+            </div>
+            <textarea
+              id="md-output"
+              rows="6"
+              readonly
+              placeholder="# Tutaj pojawi się sformatowany wynik..."
+              class="w-full rounded-xl bg-ghBg/70 border border-ghBorder p-3.5 font-mono text-xs sm:text-sm text-emerald-300 placeholder:text-ghMuted/50 focus:outline-none resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="clean-text-btn"
+            type="button"
+            class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-ghGreen hover:bg-ghGreenHover text-white transition-colors cursor-pointer"
+          >
+            Uporządkuj do Markdowna ✨
+          </button>
+
+          <a
+            href="md-converter.html"
+            class="font-mono text-xs text-ghAccent hover:underline"
+          >
+            Potrzebujesz przerobić pliki .PDF lub .XLSX? Otwórz pełny konwerter →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. GENERATOR ODZNAKI DLA KOLEGÓW NA GITHUBA (#odznaka)
+         =================================================================== -->
+    <section id="odznaka" class="scroll-mt-20 py-14 border-t border-ghBorder">
+      <div class="rounded-2xl border border-ghBorder bg-ghSurface p-6 sm:p-8">
+        <div class="max-w-2xl mb-6">
+          <p class="font-mono text-xs text-rogRed mb-1.5">// 03. readme_badge.md</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Zgarnij odznakę fana na swojego GitHuba</h2>
+          <p class="text-sm text-ghMuted mt-1.5">
+            Wpisz swój nick i wybierz rangę, a wygenerujemy gotowy fragment Markdowna do wklejenia w pliku <code class="font-mono text-ghText">README.md</code> na Twoim profilu.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div>
+            <label for="fan-nick" class="block font-mono text-xs text-ghMuted mb-1.5">Twój nick na GitHubie:</label>
+            <input
+              id="fan-nick"
+              type="text"
+              value="SenpaiDev"
+              maxlength="24"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-ghBg border border-ghBorder font-mono text-sm text-ghText focus:outline-none focus:border-rogRed"
+            />
+          </div>
+
+          <div>
+            <label for="fan-role" class="block font-mono text-xs text-ghMuted mb-1.5">Wybierz rangę:</label>
+            <select
+              id="fan-role"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-ghBg border border-ghBorder font-mono text-sm text-ghText focus:outline-none focus:border-rogRed"
+            >
+              <option value="ROG_Markdown_Enjoyer">ROG Markdown Enjoyer</option>
+              <option value="Beta_Tester_MD-chan">Beta Tester MD-chan</option>
+              <option value="240FPS_Parser_Pro">240FPS Parser Pro</option>
+              <option value="No_More_PDF_Pain">No More PDF Pain</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Podgląd wygenerowanego kodu Markdown -->
+        <div class="rounded-xl bg-ghBg border border-ghBorder p-4 font-mono text-xs text-ghText overflow-x-auto mb-4">
+          <pre id="badge-code-preview"></pre>
+        </div>
+
+        <button
+          id="copy-badge-btn"
+          type="button"
+          class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-rogRed hover:bg-rogRed/90 text-white transition-colors cursor-pointer"
+        >
+          Skopiuj kod do README.md
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       6. STOPKA
+       ===================================================================== -->
+  <footer class="border-t border-ghBorder mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-ghMuted">
+      <p>MD-chan ROG Edition • Zbudowane w HTML, Tailwind CSS &amp; Vanilla JS</p>
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="hover:text-ghText transition-colors">← Portfolio</a>
+        <a href="md-converter.html" class="text-rogRed hover:underline">Konwerter Plików ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       POWIADOMIENIE TOAST
+       ===================================================================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-lg border border-rogRed bg-ghSurface text-ghText shadow-xl font-mono text-xs opacity-0 translate-y-3 pointer-events-none transition-all duration-250"
+  >
+    <span class="w-2 h-2 rounded-full bg-rogRed"></span>
+    <span id="toast-msg">Skopiowano!</span>
+  </div>
+
+  <!-- =====================================================================
+       LOGIKA JAVASCRIPT (Interakcje, Dźwięk Tone.js, Aura Sync RGB, Odznaki)
+       ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // --- Stan aplikacji ---
+      let headpats = 0;
+      let soundEnabled = true;
+      let rgbEnabled = true;
+      let rgbHue = 345;
+      let synth = null;
+
+      // --- Elementy DOM ---
+      const headpatBtn = document.getElementById('headpat-btn');
+      const mascotSvgBtn = document.getElementById('mascot-svg-btn');
+      const headpatCounter = document.getElementById('headpat-counter');
+      const affectionRank = document.getElementById('affection-rank');
+      const affectionBar = document.getElementById('affection-bar');
+      const mascotSpeech = document.getElementById('mascot-speech');
+      const particlesLayer = document.getElementById('particles-layer');
+
+      const moodButtons = document.querySelectorAll('.mood-btn');
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      const soundIndicator = document.getElementById('sound-indicator');
+      const soundLabel = document.getElementById('sound-label');
+
+      const rgbToggleBtn = document.getElementById('rgb-toggle-btn');
+      const rgbStatus = document.getElementById('rgb-status');
+
+      const rawInput = document.getElementById('raw-input');
+      const mdOutput = document.getElementById('md-output');
+      const cleanTextBtn = document.getElementById('clean-text-btn');
+      const copyPlaygroundBtn = document.getElementById('copy-playground-btn');
+
+      const fanNickInput = document.getElementById('fan-nick');
+      const fanRoleSelect = document.getElementById('fan-role');
+      const badgeCodePreview = document.getElementById('badge-code-preview');
+      const copyBadgeBtn = document.getElementById('copy-badge-btn');
+
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      let toastTimer = null;
+
+      // ===================================================================
+      // DŹWIĘKI SYNTH UI (Tone.js)
+      // ===================================================================
+      async function playBlip(note = 'C6', duration = '16n') {
+        if (!soundEnabled || typeof Tone === 'undefined') return;
+        try {
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          if (!synth) {
+            synth = new Tone.Synth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+            }).toDestination();
+            synth.volume.value = -14;
+          }
+          synth.triggerAttackRelease(note, duration);
+        } catch {
+          // Ignorujemy błędy audio w restrykcyjnych przeglądarkach
+        }
+      }
+
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundLabel.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+        soundIndicator.className = soundEnabled
+          ? 'w-2 h-2 rounded-full bg-ghGreenHover'
+          : 'w-2 h-2 rounded-full bg-ghMuted';
+        soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
+        if (soundEnabled) playBlip('E6');
+      });
+
+      // ===================================================================
+      // TOAST & SCHOWEK
+      // ===================================================================
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        }, 2500);
+      }
+
+      function copyTextSafe(text) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let success = false;
+        try {
+          success = document.execCommand('copy');
+        } catch {
+          success = false;
+        }
+        document.body.removeChild(area);
+        showToast(success ? 'Skopiowano do schowka!' : 'Nie udało się skopiować.');
+      }
+
+      // ===================================================================
+      // EKSPRESJE MD-CHAN I GŁASKANIE (HEADPAT SIMULATOR)
+      // ===================================================================
+      const MOOD_QUOTES = {
+        idle: 'Gotowa do akcji, Senpai!\nWrzuć jakiś plik albo pogłaszcz~',
+        working: 'Tryb 240 FPS aktywny!\nPrzerabiam PDF-y na śniadanie ⚡',
+        happy: 'Kyaa~! Dzięki za głaskanie!\n+100 do szybkości parsowania ✨',
+        error: 'BSoD! Ktoś wrzucił zeskanowany PDF\nbez warstwy tekstowej... 💧'
+      };
+
+      function setMascotMood(mood, customSpeech = null) {
+        mascotSpeech.textContent = customSpeech || MOOD_QUOTES[mood] || MOOD_QUOTES.idle;
+
+        // Przełączanie oczu
+        document.getElementById('eyes-normal').classList.toggle('hidden', mood === 'happy' || mood === 'error');
+        document.getElementById('eyes-happy').classList.toggle('hidden', mood !== 'happy');
+        document.getElementById('eyes-error').classList.toggle('hidden', mood !== 'error');
+
+        // Przełączanie ust
+        ['idle', 'working', 'happy', 'error'].forEach((m) => {
+          document.getElementById(`mouth-${m}`).classList.toggle('hidden', mood !== m);
+        });
+
+        // Efekty wokół głowy
+        document.getElementById('fx-happy').classList.toggle('hidden', mood !== 'happy');
+        document.getElementById('fx-working').classList.toggle('hidden', mood !== 'working');
+        document.getElementById('fx-error').classList.toggle('hidden', mood !== 'error');
+
+        // Podświetlenie aktywnego przycisku nastroju
+        moodButtons.forEach((btn) => {
+          const isActive = btn.dataset.mood === mood;
+          btn.classList.toggle('border-rogRed', isActive);
+          btn.classList.toggle('bg-rogRed/15', isActive);
+          btn.classList.toggle('text-ghText', isActive);
+          btn.classList.toggle('border-ghBorder', !isActive);
+          btn.classList.toggle('bg-ghPanel', !isActive);
+          btn.classList.toggle('text-ghMuted', !isActive);
+        });
+      }
+
+      function spawnFloatingParticle() {
+        const icons = ['♥', '✦', '✨', 'ROG'];
+        const el = document.createElement('span');
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.className = 'absolute font-mono font-bold text-sm text-rogPink animate-popHeart select-none';
+        el.style.left = `${30 + Math.random() * 40}%`;
+        el.style.top = `${35 + Math.random() * 25}%`;
+        particlesLayer.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+
+      function petMascot() {
+        headpats += 1;
+        headpatCounter.textContent = String(headpats);
+
+        // Aktualizacja rangi i paska postępu
+        let rank = 'Nowy w Repo';
+        if (headpats >= 50) rank = 'Legenda Republic of Markdown 👑';
+        else if (headpats >= 25) rank = 'Główny Patron MD-chan 🔥';
+        else if (headpats >= 10) rank = 'Zaufany Beta Tester ⚡';
+        else if (headpats >= 3) rank = 'Kolega z GitHuba ✨';
+
+        affectionRank.textContent = rank;
+        affectionBar.style.width = `${Math.min(100, Math.max(5, headpats * 2))}%`;
+
+        const petQuotes = [
+          'Hehe, łaskocze! ✨\nKoledzy na pewno zazdroszczą!',
+          'Na sprzęcie ROG głaskanie\ndziała bez opóźnień (0ms)!',
+          'UwU! Dziękuję, Senpai!\nZaraz sformatuję wszystkie tabele!',
+          'Jeszcze jedno głaskanie i odpalę\noverclocking na 5.8 GHz~',
+        ];
+        setMascotMood('happy', petQuotes[headpats % petQuotes.length]);
+        spawnFloatingParticle();
+        playBlip(headpats % 2 === 0 ? 'G5' : 'B5');
+      }
+
+      headpatBtn.addEventListener('click', petMascot);
+      mascotSvgBtn.addEventListener('click', petMascot);
+      mascotSvgBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          petMascot();
+        }
+      });
+
+      moodButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mood = btn.dataset.mood;
+          setMascotMood(mood);
+          const notes = { idle: 'C5', working: 'E5', happy: 'G5', error: 'A4' };
+          playBlip(notes[mood] || 'C5');
+        });
+      });
+
+      // ===================================================================
+      // AURA SYNC RGB LOOP (Animacja podświetlenia na słuchawkach i laptopie)
+      // ===================================================================
+      rgbToggleBtn.addEventListener('click', () => {
+        rgbEnabled = !rgbEnabled;
+        rgbStatus.textContent = rgbEnabled ? 'ON' : 'OFF';
+        rgbStatus.className = rgbEnabled ? 'text-ghGreenHover font-bold' : 'text-ghMuted font-bold';
+        playBlip(rgbEnabled ? 'D6' : 'A4');
+      });
+
+      setInterval(() => {
+        if (!rgbEnabled) return;
+        rgbHue = (rgbHue + 6) % 360;
+        const c1 = `hsl(${rgbHue}, 95%, 55%)`;
+        const c2 = `hsl(${(rgbHue + 60) % 360}, 95%, 55%)`;
+        const c3 = `hsl(${(rgbHue + 120) % 360}, 95%, 55%)`;
+
+        document.getElementById('rgb-bar-1').setAttribute('fill', c1);
+        document.getElementById('rgb-bar-2').setAttribute('fill', c2);
+        document.getElementById('rgb-bar-3').setAttribute('fill', c3);
+        document.getElementById('headband-led').setAttribute('stroke', c1);
+        document.getElementById('earcup-led-l').setAttribute('stroke', c1);
+        document.getElementById('earcup-led-r').setAttribute('stroke', c1);
+      }, 90);
+
+      // ===================================================================
+      // MINI-PLAYGROUND MARKDOWN
+      // ===================================================================
+      cleanTextBtn.addEventListener('click', () => {
+        const text = rawInput.value.trim();
+        if (!text) {
+          setMascotMood('error', 'Pusto w polu tekstowym!\nWpisz coś najpierw, Senpai~');
+          playBlip('A4');
+          return;
+        }
+
+        const lines = text.replace(/\r\n/g, '\n').split('\n');
+        const firstLine = lines[0].replace(/^#+\s*/, '').trim();
+        const rest = lines.slice(1).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+        const formatted = rest ? `# ${firstLine}\n\n${rest}\n` : `# ${firstLine}\n`;
+        mdOutput.value = formatted;
+
+        setMascotMood('working', 'Gotowe! Sformatowałam tekst\ndo czystego Markdowna ⚡');
+        playBlip('E6');
+      });
+
+      copyPlaygroundBtn.addEventListener('click', () => {
+        if (!mdOutput.value.trim()) return;
+        copyTextSafe(mdOutput.value);
+      });
+
+      // ===================================================================
+      // GENERATOR ODZNAKI GITHUB README
+      // ===================================================================
+      function updateBadgePreview() {
+        const nick = (fanNickInput.value || 'SenpaiDev').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        const role = fanRoleSelect.value;
+
+        const markdownSnippet = [
+          `<!-- Odznaka MD-chan ROG Edition -->`,
+          `![MD-chan Fan](https://img.shields.io/badge/MD--chan_ROG-${encodeURIComponent(role)}-ff003c?style=for-the-badge&logo=markdown&logoColor=white)`,
+          `> **${nick || 'Dev'}** korzysta z konwertera napędzanego przez **MD-chan ROG Edition** ⚡`,
+        ].join('\n');
+
+        badgeCodePreview.textContent = markdownSnippet;
+      }
+
+      fanNickInput.addEventListener('input', updateBadgePreview);
+      fanRoleSelect.addEventListener('change', updateBadgePreview);
+      copyBadgeBtn.addEventListener('click', () => {
+        copyTextSafe(badgeCodePreview.textContent);
+        setMascotMood('happy', 'Odznaka skopiowana!\nWklej ją w README.md na GitHubie ✨');
+        playBlip('G5');
+      });
+
+      updateBadgePreview();
+    });
+  </script>
+</body>
+</html>
