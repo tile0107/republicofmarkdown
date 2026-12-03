@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REPUBLIC OF MARKDOWN Konwerter TXT / XLS / PDF → Markdown</title>
+  <meta name="description" content="Darmowy konwerter plików TXT, XLS/XLSX i PDF do Markdown działający lokalnie w przeglądarce, z funkcją scalania plików .md." />
+
+  <!-- Czcionki Google Fonts: Inter (interfejs) oraz JetBrains Mono (logi i podgląd kodu) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS + konfiguracja kolorów (zwykły skrypt, musi wykonać się synchronicznie po CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./js/tailwind-config.js"></script>
+
+  <!-- Biblioteki do parsowania plików w 100% po stronie przeglądarki -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+
+<body class="bg-ghBg text-ghText font-sans antialiased min-h-screen flex flex-col selection:bg-rogRed/30 selection:text-white overflow-x-hidden">
+
+  <!-- =====================================================================
+       NAGŁÓWEK APLIKACJI
+       ===================================================================== -->
+  <header class="sticky top-0 z-30 border-b border-ghBorder bg-ghBg/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-ghSurface border border-rogRed/60 text-rogRed font-mono font-bold text-sm shrink-0 shadow-sm shadow-rogRed/20">
+          MD
+        </span>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-ghText truncate">
+            Konwerter TXT / XLS / PDF → Markdown
+          </h1>
+          <p class="text-[11px] sm:text-xs font-mono text-ghMuted truncate">
+            100% lokalnie w przeglądarce • Zero wysyłania na serwer
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border border-rogRed/40 bg-rogRed/10 text-rogRed">
+          <span class="w-1.5 h-1.5 rounded-full bg-rogRed animate-pulse"></span>
+          ROG Edition
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       GŁÓWNA ZAWARTOŚĆ (Lewa: Konwerter & Wyniki, Prawa: MD-chan ROG Edition)
+       ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEWA KOLUMNA: Strefa wrzucania plików, akcje, lista wyników i logi -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- 1. Strefa Drag & Drop + przyciski wyboru -->
+        <section class="rounded-xl border border-ghBorder bg-ghSurface p-4 sm:p-6">
+          <div
+            id="drop-zone"
+            class="rounded-xl border-2 border-dashed border-ghBorder hover:border-ghAccent bg-ghBg/60 p-6 sm:p-8 text-center transition-colors cursor-pointer"
+          >
+            <input
+              id="file-input"
+              type="file"
+              multiple
+              accept=".txt,.xls,.xlsx,.pdf,.md"
+              class="hidden"
+            />
+            <div class="mx-auto w-12 h-12 rounded-xl bg-ghPanel border border-ghBorder flex items-center justify-center text-ghAccent mb-3">
+              <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+              </svg>
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-ghText">
+              Przeciągnij pliki tutaj lub kliknij, aby wybrać
+            </p>
+            <p class="mt-1 text-xs sm:text-sm text-ghMuted">
+              Obsługiwane formaty:
+              <span class="font-mono text-ghText">.txt</span>,
+              <span class="font-mono text-ghText">.xls</span>,
+              <span class="font-mono text-ghText">.xlsx</span>,
+              <span class="font-mono text-ghText">.pdf</span>
+              (oraz <span class="font-mono text-ghAccent">.md</span> do scalania)
+            </p>
+          </div>
+
+          <!-- Pasek przycisków akcji -->
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="choose-files-btn"
+                type="button"
+                class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-ghPanel hover:bg-ghBorder text-ghText border border-ghBorder transition-colors cursor-pointer"
+              >
+                Wybierz pliki...
+              </button>
+              <button
+                id="convert-btn"
+                type="button"
+                class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-ghGreen hover:bg-ghGreenHover text-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Konwertuj do Markdown
+              </button>
+              <button
+                id="clear-queue-btn"
+                type="button"
+                class="px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-ghMuted hover:text-ghText hover:bg-ghPanel transition-colors cursor-pointer"
+              >
+                Wyczyść wszystko
+              </button>
+            </div>
+
+            <span id="queue-status" class="font-mono text-xs text-ghAccent">
+              Kolejka: 0 plików
+            </span>
+          </div>
+
+          <!-- Lista plików oczekujących w kolejce -->
+          <div id="queue-list-wrapper" class="hidden mt-4 pt-4 border-t border-ghBorder">
+            <p class="text-xs font-mono text-ghMuted mb-2">Pliki w kolejce do przetworzenia:</p>
+            <ul id="queue-list" class="flex flex-wrap gap-2"></ul>
+          </div>
+        </section>
+
+        <!-- 2. Wyniki konwersji + Scalanie wybranych plików .md -->
+        <section class="rounded-xl border border-ghBorder bg-ghSurface p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-ghText">
+                Gotowe pliki Markdown (<span id="results-count">0</span>)
+              </h2>
+              <p class="text-xs text-ghMuted">
+                Zaznacz 2 lub więcej plików, aby scalić je w jeden dokument .md
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="toggle-select-all-btn"
+                type="button"
+                class="px-3 py-2 rounded-lg text-xs font-medium bg-ghPanel hover:bg-ghBorder text-ghText border border-ghBorder transition-colors cursor-pointer disabled:opacity-40"
+                disabled
+              >
+                Zaznacz / odznacz
+              </button>
+              <button
+                id="download-zip-btn"
+                type="button"
+                class="px-3 py-2 rounded-lg text-xs font-semibold bg-ghPanel hover:bg-ghBorder text-ghAccent border border-ghBorder transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                disabled
+              >
+                Pobierz ZIP
+              </button>
+            </div>
+          </div>
+
+          <!-- Pusty stan wyników -->
+          <div id="results-empty" class="rounded-lg border border-dashed border-ghBorder bg-ghBg/40 p-6 text-center text-xs sm:text-sm text-ghMuted">
+            Tutaj pojawią się Twoje przerobione pliki <span class="font-mono text-ghText">.md</span>.
+            Możesz też wrzucić gotowe pliki <span class="font-mono text-ghText">.md</span>, żeby je ze sobą scalić.
+          </div>
+
+          <!-- Lista gotowych plików -->
+          <ul id="results-list" class="space-y-2.5 hidden"></ul>
+
+          <!-- Panel scalania zaznaczonych plików -->
+          <div id="merge-bar" class="hidden mt-4 pt-4 border-t border-ghBorder flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-1">
+              <label for="merge-filename" class="text-xs font-mono text-ghMuted shrink-0">Nazwa scalonego:</label>
+              <input
+                id="merge-filename"
+                type="text"
+                value="scalone.md"
+                class="w-full sm:max-w-xs px-3 py-2 rounded-lg bg-ghBg border border-ghBorder text-xs sm:text-sm font-mono text-ghText focus:outline-none focus:border-ghAccent"
+              />
+            </div>
+
+            <button
+              id="merge-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-ghBlue hover:bg-ghBlueHover text-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+            >
+              Scal zaznaczone (<span id="selected-merge-count">0</span>)
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Konsola logów -->
+        <section class="rounded-xl border border-ghBorder bg-ghSurface overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-ghBorder bg-ghBg/60">
+            <span class="font-mono text-xs text-ghMuted">~/konsola-logow</span>
+            <button
+              id="clear-log-btn"
+              type="button"
+              class="font-mono text-[11px] text-ghMuted hover:text-ghText transition-colors cursor-pointer"
+            >
+              Wyczyść logi
+            </button>
+          </div>
+          <div
+            id="log-box"
+            class="p-4 h-44 overflow-y-auto font-mono text-xs leading-relaxed text-ghText space-y-1 bg-ghBg/40"
+          ></div>
+        </section>
+
+      </div>
+
+      <!-- PRAWA KOLUMNA: Panel maskotki MD-chan ROG Edition -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="rounded-xl border border-ghBorder bg-ghSurface p-5 flex flex-col items-center text-center shadow-lg">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-2 h-2 rounded-full bg-rogRed"></span>
+            <h2 class="font-mono text-sm font-bold text-rogRed tracking-wide">
+              MD-chan ROG Edition
+            </h2>
+            <span class="w-2 h-2 rounded-full bg-rogRed"></span>
+          </div>
+
+          <!-- Dymek z tekstem -->
+          <div class="relative w-full rounded-xl bg-ghPanel border border-ghBorder px-4 py-3 mb-3 min-h-[64px] flex items-center justify-center">
+            <p id="mascot-speech" class="text-xs sm:text-sm text-ghText whitespace-pre-line leading-snug">
+              Wrzuć pliki,
+              Senpai~! ✨
+            </p>
+            <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rotate-45 bg-ghPanel border-r border-b border-ghBorder"></span>
+          </div>
+
+          <!-- Wektorowy rysunek MD-chan w słuchawkach ASUS ROG + laptop ROG -->
+          <div
+            id="mascot-wrapper"
+            role="button"
+            tabindex="0"
+            title="Kliknij, żeby pogadać z MD-chan!"
+            aria-label="Maskotka MD-chan ROG Edition — kliknij po cytat"
+            class="cursor-pointer select-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
+          >
+            <svg viewBox="0 0 210 256" class="w-52 sm:w-56 h-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- 1. Tylne włosy i kucyki (twintails) -->
+              <ellipse cx="48" cy="160" rx="26" ry="64" fill="#db2777" />
+              <ellipse cx="162" cy="160" rx="26" ry="64" fill="#db2777" />
+              <ellipse cx="105" cy="112" rx="57" ry="66" fill="#f472b6" />
+
+              <!-- Gumki do włosów ROG -->
+              <circle cx="54" cy="98" r="8" fill="#ff003c" stroke="#14171d" stroke-width="2" />
+              <circle cx="156" cy="98" r="8" fill="#ff003c" stroke="#14171d" stroke-width="2" />
+
+              <!-- 2. Gamingowy pałąk słuchawek ASUS ROG -->
+              <path d="M 46 100 A 60 60 0 0 1 164 100" fill="none" stroke="#14171d" stroke-width="11" stroke-linecap="round" />
+              <path d="M 50 94 A 56 56 0 0 1 160 94" fill="none" stroke="#262c36" stroke-width="5" stroke-linecap="round" />
+              <path d="M 56 84 A 52 52 0 0 1 154 84" fill="none" stroke="#ff003c" stroke-width="2" stroke-linecap="round" />
+
+              <!-- 3. Bluza i szyja -->
+              <polygon points="46,252 58,186 152,186 164,252" fill="#21262d" stroke="#30363d" stroke-width="2" />
+              <ellipse cx="105" cy="192" rx="23" ry="14" fill="#161b22" stroke="#30363d" stroke-width="2" />
+              <rect x="95" y="164" width="20" height="28" fill="#f3c79b" />
+
+              <!-- 4. Twarz -->
+              <ellipse cx="105" cy="120" rx="43" ry="52" fill="#ffe0bd" stroke="#f3c79b" stroke-width="2" />
+
+              <!-- 5. Oczy (przełączane w zależności od nastroju) -->
+              <g id="eyes-normal">
+                <ellipse cx="84" cy="123" rx="12" ry="13" fill="#ffffff" stroke="#d0d7de" stroke-width="1" />
+                <ellipse cx="84" cy="124" rx="9" ry="11" fill="#1f6feb" />
+                <ellipse cx="84" cy="128" rx="7" ry="6" fill="#58a6ff" />
+                <circle cx="84" cy="122" r="5" fill="#0d1117" />
+                <circle cx="80" cy="117" r="2.6" fill="#ffffff" />
+                <circle cx="88" cy="127" r="1.5" fill="#ffffff" />
+                <path d="M 70 118 Q 84 106 98 118" fill="none" stroke="#1f2328" stroke-width="3" stroke-linecap="round" />
+
+                <ellipse cx="126" cy="123" rx="12" ry="13" fill="#ffffff" stroke="#d0d7de" stroke-width="1" />
+                <ellipse cx="126" cy="124" rx="9" ry="11" fill="#1f6feb" />
+                <ellipse cx="126" cy="128" rx="7" ry="6" fill="#58a6ff" />
+                <circle cx="126" cy="122" r="5" fill="#0d1117" />
+                <circle cx="122" cy="117" r="2.6" fill="#ffffff" />
+                <circle cx="130" cy="127" r="1.5" fill="#ffffff" />
+                <path d="M 112 118 Q 126 106 140 118" fill="none" stroke="#1f2328" stroke-width="3" stroke-linecap="round" />
+              </g>
+
+              <g id="eyes-happy" class="hidden">
+                <path d="M 72 126 Q 84 112 96 126" fill="none" stroke="#1f2328" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M 114 126 Q 126 112 138 126" fill="none" stroke="#1f2328" stroke-width="3.2" stroke-linecap="round" />
+              </g>
+
+              <!-- Rumieńce -->
+              <ellipse cx="73" cy="138" rx="7" ry="3.5" fill="#fda4af" opacity="0.85" />
+              <ellipse cx="137" cy="138" rx="7" ry="3.5" fill="#fda4af" opacity="0.85" />
+
+              <!-- 6. Usta (przełączane w zależności od nastroju) -->
+              <g id="mouth-idle">
+                <path d="M 98 147 Q 105 153 112 147" fill="none" stroke="#9a5b5b" stroke-width="2" stroke-linecap="round" />
+              </g>
+              <g id="mouth-working" class="hidden">
+                <circle cx="105" cy="149" r="4" fill="#f472b6" stroke="#9a5b5b" stroke-width="1.5" />
+              </g>
+              <g id="mouth-happy" class="hidden">
+                <path d="M 95 145 Q 105 159 115 145 Z" fill="#f472b6" stroke="#9a5b5b" stroke-width="1.5" stroke-linejoin="round" />
+              </g>
+              <g id="mouth-error" class="hidden">
+                <path d="M 97 152 Q 105 145 113 152" fill="none" stroke="#9a5b5b" stroke-width="2" stroke-linecap="round" />
+              </g>
+
+              <!-- 7. Grzywka i pasma boczne -->
+              <polygon
+                points="56,102 60,60 105,46 150,60 154,102 138,110 129,86 117,112 105,82 92,112 81,86 70,110"
+                fill="#f472b6"
+              />
+              <polygon points="54,88 67,88 69,170 56,156" fill="#f472b6" />
+              <polygon points="143,88 156,88 154,156 141,170" fill="#f472b6" />
+
+              <!-- Refleksy na grzywce -->
+              <path d="M 73 74 Q 85 64 97 73" fill="none" stroke="#fbcfe8" stroke-width="3" stroke-linecap="round" />
+              <path d="M 113 73 Q 125 64 137 74" fill="none" stroke="#fbcfe8" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Antenka z włosów (ahoge) -->
+              <path d="M 105 48 Q 108 26 124 22" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round" />
+
+              <!-- 8. Nauszniki słuchawek ASUS ROG + mikrofon -->
+              <polygon points="44,108 56,100 63,106 63,144 55,150 44,140" fill="#14171d" stroke="#262c36" stroke-width="2" />
+              <polyline points="48,112 54,107 54,143 48,137" fill="none" stroke="#ff003c" stroke-width="2" stroke-linejoin="round" />
+
+              <polygon points="166,108 154,100 147,106 147,144 155,150 166,140" fill="#14171d" stroke="#262c36" stroke-width="2" />
+              <polyline points="162,112 156,107 156,143 162,137" fill="none" stroke="#ff003c" stroke-width="2" stroke-linejoin="round" />
+
+              <!-- Pałąk mikrofonu gamingowego -->
+              <path d="M 52 144 Q 65 158 84 158" fill="none" stroke="#262c36" stroke-width="3" stroke-linecap="round" />
+              <ellipse cx="85" cy="158" rx="4.5" ry="3" fill="#14171d" stroke="#ff003c" stroke-width="1.5" />
+
+              <!-- 9. Laptop ASUS ROG -->
+              <polygon points="34,194 176,194 186,246 24,246" fill="#14171d" stroke="#262c36" stroke-width="2" />
+              <line x1="40" y1="244" x2="156" y2="196" stroke="#262c36" stroke-width="4" />
+              <line x1="40" y1="244" x2="156" y2="196" stroke="#ff003c" stroke-width="1.5" />
+              <polygon points="90,218 114,206 122,212 106,224 96,222" fill="#ff003c" stroke="#ff4d79" stroke-width="1" />
+              <polygon points="101,216 112,211 108,219" fill="#14171d" />
+              <text x="142" y="238" fill="#ff003c" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">ROG</text>
+              <rect x="26" y="246" width="53" height="4" fill="#ff003c" />
+              <rect x="79" y="246" width="53" height="4" fill="#a855f7" />
+              <rect x="132" y="246" width="52" height="4" fill="#06b6d4" />
+
+              <!-- Efekty nastroju -->
+              <g id="fx-happy" class="hidden">
+                <text x="24" y="54" fill="#facc15" font-size="16" font-weight="bold">✦</text>
+                <text x="172" y="60" fill="#ff003c" font-size="14" font-weight="bold">✦</text>
+              </g>
+              <g id="fx-working" class="hidden">
+                <text x="170" y="48" fill="#facc15" font-size="15">⚡</text>
+              </g>
+              <g id="fx-error" class="hidden">
+                <text x="158" y="88" fill="#58a6ff" font-size="14">💧</text>
+              </g>
+            </svg>
+          </div>
+
+          <p class="mt-2 text-[11px] font-mono text-ghMuted">
+            (kliknij MD-chan, żeby pogadać)
+          </p>
+
+          <!-- Krótka informacja o prywatności -->
+          <div class="mt-4 pt-4 border-t border-ghBorder w-full text-left text-[11px] text-ghMuted space-y-1">
+            <p class="font-mono text-ghText">Jak to działa?</p>
+            <p>Twoje pliki nie opuszczają komputera — parsują je biblioteki JS działające lokalnie w Twojej przeglądarce.</p>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       STOPKA
+       ===================================================================== -->
+  <footer class="border-t border-ghBorder py-4 text-center text-xs text-ghMuted font-mono">
+    Konwerter Markdown • Działa na GitHub Pages • MD-chan ROG Edition
+  </footer>
+
+  <!-- =====================================================================
+       MODAL PODGLĄDU PLIKU MARKDOWN
+       ===================================================================== -->
+  <div
+    id="preview-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preview-title"
+  >
+    <div class="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-xl border border-ghBorder bg-ghSurface shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-ghBorder bg-ghBg/60">
+        <h3 id="preview-title" class="font-mono text-sm font-semibold text-ghText truncate">podglad.md</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="preview-copy-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-ghPanel hover:bg-ghBorder text-ghText border border-ghBorder transition-colors cursor-pointer"
+          >
+            Kopiuj
+          </button>
+          <button
+            id="preview-close-btn"
+            type="button"
+            aria-label="Zamknij podgląd"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-ghPanel hover:bg-rogRed/20 hover:text-rogRed text-ghMuted border border-ghBorder transition-colors cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+      <pre id="preview-content" class="flex-1 p-5 overflow-auto font-mono text-xs leading-relaxed text-ghText bg-ghBg/40 whitespace-pre-wrap"></pre>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POWIADOMIENIE TOAST
+       ===================================================================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-lg border border-ghGreen bg-ghSurface text-ghText shadow-xl font-mono text-xs opacity-0 translate-y-3 pointer-events-none transition-all duration-250"
+  >
+    <span class="w-2 h-2 rounded-full bg-ghGreenHover"></span>
+    <span id="toast-msg">Gotowe!</span>
+  </div>
+
+  <!-- Punkt wejścia aplikacji jako natywny moduł ES -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
